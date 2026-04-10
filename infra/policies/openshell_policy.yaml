@@ -1,0 +1,40 @@
+# OpenShell Policy Configuration for Sentinel MVP
+
+# This policy enforces strict OS-level boundaries for Ray worker processes.
+# It adopts a deny-by-default approach, allowing only operations within
+# specified sandboxed directories, based on NVIDIA OpenShell documentation.
+
+version: 1.0 # Policy version
+
+global:
+  default_action: DENY # Deny all actions by default
+
+filesystem:
+  # Allow read, write, and execute access to the temporary data processing directory
+  allow:
+    - path: /sandbox/*
+      permissions: ['READ', 'WRITE', 'EXECUTE']
+
+  # Allow write-only access to the logs directory for diagnostics
+  allow:
+    - path: /logs/*
+      permissions: ['WRITE']
+
+# Explicitly deny access to all other paths if not covered by specific allows
+# This is implicitly handled by global: default_action: DENY but can be
+# specified for extreme clarity or to override previous allowances if needed.
+filesystem_global_block: true
+
+# Process execution rules (example, can be expanded)
+# processes:
+#   allow:
+#     - path: /usr/bin/ping # Example: Allow ping command
+#       permissions: ['EXECUTE']
+
+# Network access rules (example, can be expanded)
+# network:
+#   allow:
+#     - protocol: tcp
+#       port: 80
+#       remote_address: 0.0.0.0/0
+
